@@ -6,6 +6,7 @@
 [![No root](https://img.shields.io/badge/root-not%20needed-brightgreen)](#how-it-works)
 [![Reversible](https://img.shields.io/badge/undo-one%20command-blue)](#undo-everything)
 [![License: MIT](https://img.shields.io/badge/license-MIT-lightgrey)](LICENSE)
+[![shellcheck](https://github.com/Altura-ma/firetv/actions/workflows/shellcheck.yml/badge.svg)](https://github.com/Altura-ma/firetv/actions/workflows/shellcheck.yml)
 
 🇫🇷 [Lire en français](README.fr.md)
 
@@ -31,7 +32,7 @@ Tested on **Fire TV Stick (3rd gen) AFTSS, Fire OS 7.7.1.8**. It should work on 
 
 ## Requirements
 
-- A Mac or Linux computer on the same Wi-Fi as the Fire TV
+- A Mac or Linux computer on the same Wi-Fi as the Fire TV (Windows: use WSL)
 - `adb`. On macOS: `brew install android-platform-tools`
 - Launcher only: JDK 17 + Android SDK 34. On macOS:
   ```bash
@@ -41,7 +42,16 @@ Tested on **Fire TV Stick (3rd gen) AFTSS, Fire OS 7.7.1.8**. It should work on 
   export ANDROID_HOME=$(brew --prefix)/share/android-commandlinetools
   ```
 
-## Quick start
+## 30-second version (ads & tracking only)
+
+No launcher and nothing to build. You only need `adb`:
+
+```bash
+git clone https://github.com/Altura-ma/firetv.git && cd firetv
+TV_HOST=192.168.1.50 scripts/quick-clean.sh      # undo: TV_HOST=... scripts/restore.sh
+```
+
+## Quick start (full setup)
 
 **On the Fire TV:**
 1. Go to **Settings → My Fire TV → About** and click the device name **7 times**.
@@ -87,6 +97,8 @@ Upstream docs list every option: [Clean Your TV themes](https://github.com/Gathi
 
 ## Undo everything
 
+`restore.sh` only undoes what these scripts did. It uses the state saved in `~/firetv-backup/` (`STATE_DIR`): packages they disabled, settings they changed (old values saved), and apps they installed.
+
 ```bash
 scripts/restore.sh && adb -s $TV_HOST:5555 reboot
 ```
@@ -103,6 +115,10 @@ Last resort: factory reset (hold **Back + Right** for 10 s).
 **Does Alexa still work?** Yes. Alexa, smart-home control, timers and voice search are kept.
 
 **Volume buttons don't work?** That's remote pairing, not this repo: Settings → Equipment Control. See [troubleshooting](docs/troubleshooting.md).
+
+## Help other Fire TV owners
+
+Tried it on another model? Open a [device report](https://github.com/Altura-ma/firetv/issues/new?template=device-report.yml). It takes 1 minute and tells others it's safe on their stick.
 
 ## Credits
 

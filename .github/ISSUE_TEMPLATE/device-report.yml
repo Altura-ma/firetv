@@ -1,0 +1,26 @@
+name: Device report
+description: Tell us if it worked on your Fire TV (helps others with the same model)
+title: "[Device] <model> / Fire OS <version>"
+labels: [device-report]
+body:
+  - type: input
+    id: model
+    attributes: {label: "Model (adb shell getprop ro.product.model)", placeholder: AFTSS}
+    validations: {required: true}
+  - type: input
+    id: fireos
+    attributes: {label: "Fire OS version (Settings > My Fire TV > About)", placeholder: 7.7.1.8}
+    validations: {required: true}
+  - type: checkboxes
+    id: worked
+    attributes:
+      label: What worked?
+      options:
+        - label: quick-clean (ads & tracking off)
+        - label: Custom launcher
+        - label: Live TV button opens launcher instantly
+        - label: Clock + weather screensaver
+        - label: AirPlay
+  - type: textarea
+    id: notes
+    attributes: {label: Notes, description: "Packages that failed, errors, timings"}

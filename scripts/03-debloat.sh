@@ -6,11 +6,12 @@ LOG="$STATE_DIR/disabled-by-firetv.txt"
 for list in "$@"; do
   echo "== $list"
   for p in $(pkgs "$list"); do
-    r=$(A pm disable-user --user 0 "$p" 2>&1 | head -1)
+    r=$(A pm disable-user --user 0 "$p" 2>&1 | head -1 || true)
     case "$r" in
       *"new state: disabled"*) grep -qx "$p" "$LOG" 2>/dev/null || echo "$p" >> "$LOG"; echo "  off  $p" ;;
       *protected*)             echo "  skip $p (protected by Amazon)" ;;
-      *)                       echo "  skip $p ($r)" ;;
+      *"Unknown package"*)     echo "  skip $p (not on this device)" ;;
+      *)                       echo "  skip $p (${r:-no answer})" ;;
     esac
   done
 done

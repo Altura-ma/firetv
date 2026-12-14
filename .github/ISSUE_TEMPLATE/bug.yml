@@ -1,0 +1,12 @@
+name: Bug
+description: Something broke
+labels: [bug]
+body:
+  - type: input
+    id: device
+    attributes: {label: "Model / Fire OS version", placeholder: "AFTSS / 7.7.1.8"}
+    validations: {required: true}
+  - type: textarea
+    id: what
+    attributes: {label: What happened, description: "Script you ran and its full output"}
+    validations: {required: true}

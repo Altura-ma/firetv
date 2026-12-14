@@ -18,7 +18,15 @@
 - **AirPlay** : recopie l'écran de ton iPhone sur la télé, sans appli à installer sur l'iPhone.
 - **Réversible** : `scripts/restore.sh` remet tout comme avant.
 
-## Installation
+## Version express (pubs et pistage seulement)
+
+Pas d'accueil à compiler, il suffit d'`adb` :
+```bash
+git clone https://github.com/Altura-ma/firetv.git && cd firetv
+TV_HOST=192.168.1.50 scripts/quick-clean.sh      # annuler : TV_HOST=... scripts/restore.sh
+```
+
+## Installation complète
 
 **Sur la Fire TV :**
 1. Va dans **Paramètres → Ma Fire TV → À propos** et clique **7 fois** sur le nom de l'appareil.
