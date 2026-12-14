@@ -2,7 +2,7 @@
 # Shared helpers. Every script needs TV_HOST=<fire tv ip>.
 set -euo pipefail
 : "${TV_HOST:?Set TV_HOST to your Fire TV IP, e.g. TV_HOST=192.168.1.50 $0}"
-ROOT="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
+export ROOT="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
 DEV="$TV_HOST:5555"
 STATE_DIR="${STATE_DIR:-$HOME/firetv-backup}"
 mkdir -p "$STATE_DIR"
