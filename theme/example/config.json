@@ -1,0 +1,15 @@
+{
+  "dock_apps": [
+    "com.netflix.ninja",
+    "com.disney.disneyplus",
+    "com.amazon.firetv.youtube",
+    "com.amazon.firebat"
+  ],
+  "stock_home_redirect": "com.amazon.tv.launcher",
+  "wallpaper": true,
+  "dock_glass": true,
+  "clock_format": "24",
+  "clock_wallpaper": true,
+  "clock_wallpaper_dim": 25,
+  "home_idle_clock_minutes": 5
+}

@@ -1,0 +1,9 @@
+# Only if you have NO Echo speaker linked to the TV and do not set up Amazon devices often.
+com.amazon.whisperjoin.middleware.np    # frustration-free setup of other Amazon devices
+com.amazon.tv.ffsprovisioneeclient      # same
+com.amazon.ods.kindleconnect            # "show on Fire TV" from an Echo / Fire tablet
+com.amazon.spotify.mediabrowserservice  # Spotify through Alexa
+com.amazon.audiohome                    # Alexa Home Theater
+com.amazon.whad                         # whole-home (multi-room) audio
+com.amazon.whasettings                  # same
+com.amazon.wha.mediabrowserservice      # same

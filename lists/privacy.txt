@@ -1,0 +1,18 @@
+# Ads, tracking and telemetry. Safe on Fire TV Stick (Fire OS 7.7). Everything is disabled, never uninstalled.
+# Protected by Amazon (cannot be disabled, listed for reference): com.amazon.ftvads.deeplinking,
+# com.amazon.device.logmanager, com.amazon.device.crashmanager
+com.amazon.tv.acr                       # automatic content recognition (what is on screen)
+com.amazon.kso.blackbird                # Home screen ad sync / bidding
+com.amazon.wifilocker                   # uploads Wi-Fi passwords to Amazon
+com.amazon.hybridadidservice            # advertising ID
+com.amazon.ceviche                      # data collection pipeline
+com.amazon.tv.developer.dataservice     # viewing data shared with third-party apps
+com.amazon.tv.fw.metrics                # telemetry
+com.amazon.wirelessmetrics.service      # telemetry
+com.amazon.dp.logger                    # telemetry
+com.amazon.client.metrics.api           # telemetry
+com.amazon.neo.minerva                  # telemetry
+com.amazon.neo.minerva.logcat           # telemetry
+com.amazon.perfc                        # performance metrics
+com.amazon.livedeviceservice            # telemetry
+com.amazon.privacypassservice           # ad-related tokens

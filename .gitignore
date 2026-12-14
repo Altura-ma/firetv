@@ -1,0 +1,5 @@
+.DS_Store
+*.apk
+firetv-backup/
+theme/*/wallpaper.jpg
+theme/*/clock.jpg

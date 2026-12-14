@@ -1,0 +1,167 @@
+diff --git a/launcher/app/src/main/AndroidManifest.xml b/launcher/app/src/main/AndroidManifest.xml
+index 999aebd..168e976 100644
+--- a/launcher/app/src/main/AndroidManifest.xml
++++ b/launcher/app/src/main/AndroidManifest.xml
+@@ -74,6 +74,8 @@
+         <provider android:authorities="com.skyworth.tv.sdk.provider" />
+     </queries>
+ 
++    <uses-permission android:name="android.permission.INTERNET" />
++
+     <application
+         android:label="@string/app_name"
+         android:icon="@mipmap/ic_launcher"
+@@ -94,6 +96,13 @@
+             <!-- CVTE firmware (ro.CVT_EN_COMMON_HOME_INTENT=1) sends the Home key and boot as MAIN + HOME +
+                  COMMON_HOME, which only matches a filter that lists both (#1201). In this one filter, not a second
+                  one: a plain HOME intent still matches it, and a second filter could list this activity twice. -->
++            <!-- Local (Fire OS 7): the remote's Live TV button (297) sends livetv://...; with Amazon's Live TV app disabled
++                 this launcher takes it, so that button opens Home at once, without the Home key's 5 s app-switch lock. -->
++            <intent-filter>
++                <action android:name="android.intent.action.VIEW" />
++                <category android:name="android.intent.category.DEFAULT" />
++                <data android:scheme="livetv" />
++            </intent-filter>
+             <intent-filter>
+                 <action android:name="android.intent.action.MAIN" />
+                 <category android:name="android.intent.category.HOME" />
+diff --git a/launcher/app/src/main/java/com/gathin/tvhome/ClockScene.java b/launcher/app/src/main/java/com/gathin/tvhome/ClockScene.java
+index 116d443..817e5d7 100644
+--- a/launcher/app/src/main/java/com/gathin/tvhome/ClockScene.java
++++ b/launcher/app/src/main/java/com/gathin/tvhome/ClockScene.java
+@@ -15,6 +15,7 @@ import android.os.Looper;
+ import android.util.DisplayMetrics;
+ import android.view.View;
+ import android.widget.ImageView;
++import android.widget.TextView;
+ 
+ import java.io.File;
+ import java.time.LocalDateTime;
+@@ -43,6 +44,39 @@ final class ClockScene {
+     private final Handler handler = new Handler(Looper.getMainLooper());
+     private final Random random = new Random();
+     private final View content;
++    /** Local addition: local temperature from Open-Meteo under the date, refreshed every 30 minutes. */
++    private TextView weather;
++    private static final String WEATHER_URL = "https://api.open-meteo.com/v1/forecast?latitude=__LAT__&longitude=__LON__&current=temperature_2m";
++    private static final long WEATHER_MS = 30 * 60_000L;
++    private final Runnable weatherTick = new Runnable() {
++        @Override public void run() {
++            fetchWeather();
++            handler.postDelayed(this, WEATHER_MS);
++        }
++    };
++
++    private void fetchWeather() {
++        if (weather == null) return;
++        new Thread(() -> {
++            try {
++                java.net.HttpURLConnection c = (java.net.HttpURLConnection) new java.net.URL(WEATHER_URL).openConnection();
++                c.setConnectTimeout(8000);
++                c.setReadTimeout(8000);
++                StringBuilder sb = new StringBuilder();
++                try (java.io.BufferedReader r = new java.io.BufferedReader(new java.io.InputStreamReader(c.getInputStream(), "UTF-8"))) {
++                    String line;
++                    while ((line = r.readLine()) != null) sb.append(line);
++                } finally {
++                    c.disconnect();
++                }
++                double t = new org.json.JSONObject(sb.toString()).getJSONObject("current").getDouble("temperature_2m");
++                String text = "__CITY__  " + Math.round(t) + "°C";
++                handler.post(() -> { weather.setText(text); weather.setVisibility(View.VISIBLE); });
++            } catch (Exception ignored) {
++                // offline: keep the last reading (or nothing)
++            }
++        }).start();
++    }
+     private final ClockRefresh clockRefresh;
+     private final ImageView ambient;
+     private final GradientDrawable glow;
+@@ -81,6 +115,7 @@ final class ClockScene {
+         content = root.findViewById(R.id.dreamContent);
+         clockRefresh = new ClockRefresh(content);
+         ambient = root.findViewById(R.id.dreamAmbient);
++        weather = root.findViewById(R.id.dreamWeather);
+         glow = new GradientDrawable();
+         glow.setGradientType(GradientDrawable.RADIAL_GRADIENT);
+         ambient.setBackground(glow);
+@@ -100,6 +135,8 @@ final class ClockScene {
+         handler.postDelayed(tick, MOVE_MS);
+         clockRefresh.start();
+         if (wallpaperFile != null && !wallpaperShown) loadWallpaper();
++        handler.removeCallbacks(weatherTick);
++        handler.post(weatherTick);
+     }
+ 
+     void stop() {
+@@ -147,6 +184,12 @@ final class ClockScene {
+             latitude = moods.isEmpty() ? "" : ctx.getString(R.string.latitude);
+             longitude = moods.isEmpty() ? "" : ctx.getString(R.string.longitude);
+         }
++        // Local addition: a clock.jpg beside the theme's files is the screensaver's own picture, not Home's.
++        File own = new File(Config.dir(ctx), "clock.jpg");
++        if (own.isFile()) {
++            wallpaperFile = own;
++            rotation = null;
++        }
+         wallpaperShade = (cfg.clockWallpaperDim * 255 / 100) << 24;
+         wallpaperRes = ctx.getResources();
+     }
+diff --git a/launcher/app/src/main/java/com/gathin/tvhome/HomeKeyService.java b/launcher/app/src/main/java/com/gathin/tvhome/HomeKeyService.java
+index b3b9c39..24d1c61 100644
+--- a/launcher/app/src/main/java/com/gathin/tvhome/HomeKeyService.java
++++ b/launcher/app/src/main/java/com/gathin/tvhome/HomeKeyService.java
+@@ -435,7 +435,7 @@ public class HomeKeyService extends AccessibilityService {
+     }
+ 
+     /** stock_home_redirect: how long after a redirect the helper looks again, and how many times at most. */
+-    static final long REDIRECT_RECHECK_MS = 1200L;
++    static final long REDIRECT_RECHECK_MS = 2500L;   // local: Fire OS 7 Stick needs ~2 s to draw Home; 1.2 s re-launched it mid-draw
+     static final int REDIRECT_RECHECKS = 2;
+     private int rechecksLeft;
+     private boolean otherWindowSinceRedirect;
+@@ -590,6 +590,12 @@ public class HomeKeyService extends AccessibilityService {
+     private void openHome() {
+         Intent open = stockHomeStays() ? new Intent(this, MainActivity.class)
+                 : new Intent(Intent.ACTION_MAIN).setPackage(getPackageName());
++        if (stockHomeStays()) {
++            // Local (Fire OS 7): without CATEGORY_HOME the launcher is started as an ordinary app, so singleTask
++            // brings back its one existing task instead of adding a new Home-stack copy on every press (8 piled up).
++            startActivity(open.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK | Intent.FLAG_ACTIVITY_REORDER_TO_FRONT));
++            return;
++        }
+         startActivity(open.addCategory(Intent.CATEGORY_HOME)
+                 .addFlags(Intent.FLAG_ACTIVITY_NEW_TASK | Intent.FLAG_ACTIVITY_RESET_TASK_IF_NEEDED));
+     }
+@@ -603,7 +609,8 @@ public class HomeKeyService extends AccessibilityService {
+      *  until that task goes (a restart or a reinstall). With this launcher or Android's chooser as Home, openHome
+      *  keeps the Home intent. */
+     private boolean stockHomeStays() {
+-        if (stockHome.isEmpty() || Build.VERSION.SDK_INT < Build.VERSION_CODES.Q) return false;
++        // Local: also on Android 9 (Fire OS 7), where a Home-category start raced Amazon's home and piled up copies.
++        if (stockHome.isEmpty()) return false;
+         ResolveInfo home = getPackageManager().resolveActivity(
+                 new Intent(Intent.ACTION_MAIN).addCategory(Intent.CATEGORY_HOME), PackageManager.MATCH_DEFAULT_ONLY);
+         return home != null && stockHomePackage.equals(home.activityInfo.packageName);
+diff --git a/launcher/app/src/main/res/layout/dream_clock.xml b/launcher/app/src/main/res/layout/dream_clock.xml
+index b059bfa..9da53bf 100644
+--- a/launcher/app/src/main/res/layout/dream_clock.xml
++++ b/launcher/app/src/main/res/layout/dream_clock.xml
+@@ -61,5 +61,17 @@
+             android:fontFamily="@string/font_regular"
+             android:letterSpacing="0.14"
+             android:textAllCaps="true" />
++
++        <TextView
++            android:id="@+id/dreamWeather"
++            android:layout_width="wrap_content"
++            android:layout_height="wrap_content"
++            android:layout_marginStart="6dp"
++            android:layout_marginTop="8dp"
++            android:textColor="#B3FFFFFF"
++            android:textSize="22sp"
++            android:fontFamily="@string/font_regular"
++            android:letterSpacing="0.06"
++            android:visibility="gone" />
+     </LinearLayout>
+ </FrameLayout>

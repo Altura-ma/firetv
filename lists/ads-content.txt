@@ -1,0 +1,21 @@
+# Amazon Home ads, promos and content rows you do not need with a custom launcher.
+# NOTE: disabling com.amazon.tv.livetv is what lets the remote's Live TV button open your launcher instantly.
+com.amazon.shoptv.client                # shopping
+com.amazon.shoptv.firetv.client         # shopping
+com.amazon.sneakpeek                    # autoplay video previews
+com.amazon.media.recommendations        # recommendation rows
+com.amazon.tv.easyupgrade               # "upgrade your Fire TV" promos
+com.amazon.uxnotification               # promo popups
+com.amazon.systemnotices                # system notices
+com.amazon.tv.releasenotes              # "what's new"
+com.amazon.aca                          # Alexa on-screen hints (~44 MB RAM)
+com.amazon.hedwig                       # Fire TV Channels
+com.amazon.franktvinput                 # Live tab input
+com.amazon.providers.contentsupport     # Live tab content
+com.amazon.tv.livetv                    # Live TV / guide (a Stick has no tuner)
+com.amazon.gamehub                      # games / Luna
+com.amazon.tmm.tutorial                 # remote tutorial
+com.amazon.storm.lightning.tutorial     # remote app tutorial
+com.amazon.tahoe                        # Amazon Kids (keep if you use it)
+com.amazon.bueller.music                # Amazon Music (keep if you use it)
+com.amazon.bueller.photos               # Amazon Photos (keep if you use it)
